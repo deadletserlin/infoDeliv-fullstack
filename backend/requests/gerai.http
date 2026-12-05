@@ -60,3 +60,29 @@ Content-Type: application/json
   "tersedia": true,
   "alamat": "Jl"
 }
+
+
+### POST tambah gerai ke PostgreSQL
+POST http://localhost:3000/gerai
+Content-Type: application/json
+
+{
+  "nama": "Warung Sugema",
+  "wilayah": "Bandung",
+  "ongkir": 0,
+  "tersedia": true,
+  "alamat": "Jl. Sukapura No. 10"
+}
+
+
+### PATCH gerai
+PATCH http://localhost:3000/gerai/1
+Content-Type: application/json
+
+{
+  "ongkir": 3000
+}
+
+
+### DELETE gerai
+DELETE http://localhost:3000/gerai/1

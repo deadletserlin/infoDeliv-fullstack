@@ -1,0 +1,17 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Gerai {
+  id       Int     @id @default(autoincrement())
+  nama     String
+  wilayah  String
+  ongkir   Int
+  tersedia Boolean @default(true)
+  alamat   String
+}
