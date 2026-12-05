@@ -114,9 +114,7 @@ function App() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          ongkir,
-        }),
+        body: JSON.stringify({ ongkir }),
       });
 
       if (!response.ok) {
@@ -160,10 +158,7 @@ function App() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+        body: JSON.stringify({ email, password }),
       });
 
       const hasil = await response.json();
@@ -180,8 +175,7 @@ function App() {
       setToken(hasil.accessToken);
       setEmail("");
       setPassword("");
-
-      alert("Login berhasil!");
+      setUserProfile(null);
     } catch (err) {
       setAuthError(err.message);
     } finally {
@@ -247,10 +241,11 @@ function App() {
   }, []);
 
   useEffect(() => {
-    fetchGerai();
-    fetchData();
-  }, [fetchGerai, fetchData]);
-
+    if (token) {
+      fetchGerai();
+      fetchData();
+    }
+  }, [token, fetchGerai, fetchData]);
 
   return (
     <div className="app">
@@ -287,7 +282,9 @@ function App() {
                 />
               </div>
 
-              {authError && <p className="auth-error">{authError}</p>}
+              {authError && (
+                <p className="auth-error">{authError}</p>
+              )}
 
               <button type="submit" disabled={authLoading}>
                 {authLoading ? "Memproses..." : "Login"}
@@ -296,83 +293,106 @@ function App() {
           </section>
         </main>
       ) : (
-        <>
-          <main className="main-content">
-            <div className="page-heading">
-              <div>
-                <p className="eyebrow">DASHBOARD</p>
-                <h2>Kelola Data Gerai</h2>
-                <p>
-                  Kelola informasi gerai dan ongkos kirim
-                  dengan mudah.
-                </p>
-              </div>
+        <main className="main-content">
+          <section className="panel profile-panel">
+            <div>
+              <h2>Autentikasi Pengguna</h2>
+              <p>Status: Sudah login</p>
+
+              {userProfile && (
+                <div>
+                  <p>Email: {userProfile.email}</p>
+                  <p>ID: {userProfile.sub}</p>
+                </div>
+              )}
+
+              {authError && (
+                <p className="auth-error">{authError}</p>
+              )}
+            </div>
+
+            <div className="profile-actions">
+              <button type="button" onClick={fetchProfile}>
+                Akses Profil Privat
+              </button>
+
               <button type="button" onClick={handleLogout}>
                 Logout
               </button>
             </div>
+          </section>
 
-            <RingkasanGerai jumlahGerai={dataGerai.length} />
-
-            <div className="content-grid">
-              <FormGerai
-                formData={formData}
-                onChange={handleChange}
-                onSubmit={handleSubmit}
-              />
-
-              <div>
-                {loadingGerai && <p>Memuat data gerai...</p>}
-
-                {geraiError && (
-                  <div>
-                    <p>{geraiError}</p>
-                    <button type="button" onClick={fetchGerai}>
-                      Coba Lagi
-                    </button>
-                  </div>
-                )}
-
-                {!loadingGerai && !geraiError && (
-                  <DaftarGerai
-                    dataGerai={dataGerai}
-                    onUpdate={handleUpdate}
-                    onDelete={handleDelete}
-                  />
-                )}
-              </div>
-            </div>
-
-            <section className="panel api-panel">
-              <h2>Informasi Kuliner Tambahan</h2>
-              <p className="panel-description">
-                Informasi tambahan yang diambil dari sumber data API.
+          <div className="page-heading">
+            <div>
+              <p className="eyebrow">DASHBOARD</p>
+              <h2>Kelola Data Gerai</h2>
+              <p>
+                Kelola informasi gerai dan ongkos kirim
+                dengan mudah.
               </p>
+            </div>
+          </div>
 
-              {loading && <p>Sedang memuat data...</p>}
+          <RingkasanGerai jumlahGerai={dataGerai.length} />
 
-              {!loading && error && (
+          <div className="content-grid">
+            <FormGerai
+              formData={formData}
+              onChange={handleChange}
+              onSubmit={handleSubmit}
+            />
+
+            <div>
+              {loadingGerai && <p>Memuat data gerai...</p>}
+
+              {geraiError && (
                 <div>
-                  <p>{error}</p>
-                  <button type="button" onClick={fetchData}>
+                  <p>{geraiError}</p>
+                  <button type="button" onClick={fetchGerai}>
                     Coba Lagi
                   </button>
                 </div>
               )}
 
-              {!loading && !error && (
-                <div className="api-list">
-                  {dataAPI.map((item) => (
-                    <article className="api-card" key={item.id}>
-                      <h3>{item.title}</h3>
-                      <p>{item.body}</p>
-                    </article>
-                  ))}
-                </div>
+              {!loadingGerai && !geraiError && (
+                <DaftarGerai
+                  dataGerai={dataGerai}
+                  onUpdate={handleUpdate}
+                  onDelete={handleDelete}
+                />
               )}
-            </section>
-          </main>
-        </>
+            </div>
+          </div>
+
+          <section className="panel api-panel">
+            <h2>Informasi Kuliner Tambahan</h2>
+            <p className="panel-description">
+              Informasi tambahan yang diambil dari sumber data API.
+            </p>
+
+            {loading && <p>Sedang memuat data...</p>}
+
+            {!loading && error && (
+              <div className="api-error">
+                <p>{error}</p>
+                <button type="button" onClick={fetchData}>
+                  Coba Lagi
+                </button>
+              </div>
+            )}
+
+            {!loading && !error && (
+              <div className="api-list">
+                {dataAPI.map((item) => (
+                  <article className="api-card" key={item.id}>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </main>
       )}
 
       <footer className="footer">
