@@ -48,4 +48,16 @@ export class GeraiService {
       where: { id },
     });
   }
+
+  //optional
+  async filterByWilayah(wilayah: string) {
+    return this.prisma.gerai.findMany({
+      where: {
+        wilayah: {
+          contains: wilayah,
+          mode: 'insensitive',
+        },
+      },
+    });
+  }
 }

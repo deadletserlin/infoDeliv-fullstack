@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CreateGeraiDto } from './dto/create-gerai.dto';
 import { UpdateGeraiDto } from './dto/update-gerai.dto';
@@ -14,7 +15,7 @@ import { GeraiService } from './gerai.service';
 
 @Controller('gerai')
 export class GeraiController {
-  constructor(private readonly geraiService: GeraiService) {}
+  constructor(private readonly geraiService: GeraiService) { }
 
   @Post()
   create(@Body() createGeraiDto: CreateGeraiDto) {
@@ -24,6 +25,12 @@ export class GeraiController {
   @Get()
   findAll() {
     return this.geraiService.findAll();
+  }
+
+  //optional
+  @Get('filter')
+  filterByWilayah(@Query('wilayah') wilayah: string) {
+    return this.geraiService.filterByWilayah(wilayah);
   }
 
   @Get(':id')

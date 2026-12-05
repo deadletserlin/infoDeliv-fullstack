@@ -86,3 +86,7 @@ Content-Type: application/json
 
 ### DELETE gerai
 DELETE http://localhost:3000/gerai/1
+
+
+### Filter gerai berdasarkan wilayah //optional
+GET http://localhost:3000/gerai/filter?wilayah=Bandung
