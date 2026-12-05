@@ -1,0 +1,25 @@
+### Register
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Admin InfoDeliv",
+  "email": "admin@infodeliv.com",
+  "password": "Admin12345"
+}
+
+### Login
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@infodeliv.com",
+  "password": "Admin12345"
+}
+
+### Profile tanpa token
+GET http://localhost:3000/auth/profile
+
+### Profile dengan token
+GET http://localhost:3000/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYWRtaW5AaW5mb2RlbGl2LmNvbSIsImlhdCI6MTc5NjUwNDc4NSwiZXhwIjoxNzk2NTkxMTg1fQ.4C0HbrR9DkAp_12_3Uvwe4qz_lmhpM2sM8lq7qWZ71o
