@@ -1,0 +1,62 @@
+### GET semua gerai
+GET http://localhost:3000/gerai
+
+
+### GET gerai berdasarkan ID
+GET http://localhost:3000/gerai/1
+
+
+### POST tambah gerai
+POST http://localhost:3000/gerai
+Content-Type: application/json
+
+{
+  "nama": "Kantin Pahlawan",
+  "wilayah": "Sukapura",
+  "ongkir": 2000,
+  "tersedia": true,
+  "alamat": "Jl. Pahlawan No. 15"
+}
+
+
+### GET semua gerai setelah POST
+GET http://localhost:3000/gerai
+
+
+### PATCH ubah gerai
+PATCH http://localhost:3000/gerai/3
+Content-Type: application/json
+
+{
+  "ongkir": 1500,
+  "tersedia": false
+}
+
+
+### GET gerai setelah PATCH
+GET http://localhost:3000/gerai/3
+
+
+### DELETE gerai
+DELETE http://localhost:3000/gerai/3
+
+
+### GET semua gerai setelah DELETE
+GET http://localhost:3000/gerai
+
+
+### ERROR 1 - ID tidak ditemukan
+GET http://localhost:3000/gerai/999
+
+
+### ERROR 2 - Data tidak valid
+POST http://localhost:3000/gerai
+Content-Type: application/json
+
+{
+  "nama": "A",
+  "wilayah": "BD",
+  "ongkir": "gratis",
+  "tersedia": true,
+  "alamat": "Jl"
+}

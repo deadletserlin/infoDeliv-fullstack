@@ -332,3 +332,27 @@
 .api-retry:hover {
   background: #125541;
 }
+
+.gerai-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.gerai-actions button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.gerai-actions button:first-child {
+  background: #e0f2ec;
+  color: #176b55;
+}
+
+.gerai-actions button:last-child {
+  background: #fee2e2;
+  color: #b42318;
+}

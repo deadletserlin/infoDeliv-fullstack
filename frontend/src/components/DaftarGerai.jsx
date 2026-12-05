@@ -1,6 +1,7 @@
+
 import KartuGerai from "./KartuGerai";
 
-function DaftarGerai({ dataGerai }) {
+function DaftarGerai({ dataGerai, onUpdate, onDelete }) {
   return (
     <section className="panel">
       <div className="list-heading">
@@ -26,6 +27,8 @@ function DaftarGerai({ dataGerai }) {
             <KartuGerai
               key={gerai.id}
               gerai={gerai}
+              onUpdate={onUpdate}
+              onDelete={onDelete}
             />
           ))}
         </div>
