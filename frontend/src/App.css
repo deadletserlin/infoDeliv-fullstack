@@ -485,3 +485,39 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.search-gerai {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.search-gerai label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.search-gerai input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.search-gerai input:focus {
+  outline: none;
+  border-color: #18745f;
+  box-shadow: 0 0 0 2px rgba(24, 116, 95, 0.12);
+}
+
+.search-empty {
+  padding: 12px;
+  color: #6b7280;
+  font-size: 14px;
+}

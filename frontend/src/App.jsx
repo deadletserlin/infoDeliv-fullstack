@@ -1,9 +1,10 @@
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Header from "./components/Header";
 import RingkasanGerai from "./components/RingkasanGerai";
 import FormGerai from "./components/FormGerai";
 import DaftarGerai from "./components/DaftarGerai";
+import { validateGerai } from "./utils/geraiUtils";
 import "./App.css";
 
 const API_URL = "http://localhost:3000/gerai";
@@ -23,6 +24,10 @@ function App() {
   const [geraiError, setGeraiError] = useState("");
   const [loadingGerai, setLoadingGerai] = useState(true);
 
+  // State pencarian gerai
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const [debouncedKeyword, setDebouncedKeyword] = useState("");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [token, setToken] = useState(
@@ -32,6 +37,7 @@ function App() {
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
 
+  // Mengambil data gerai dari backend
   const fetchGerai = useCallback(async () => {
     setLoadingGerai(true);
     setGeraiError("");
@@ -46,24 +52,35 @@ function App() {
       const hasil = await response.json();
       setDataGerai(hasil);
     } catch (err) {
-      setGeraiError("Data gerai gagal dimuat. Periksa koneksi backend.");
+      setGeraiError(
+        "Data gerai gagal dimuat. Periksa koneksi backend."
+      );
       console.error(err);
     } finally {
       setLoadingGerai(false);
     }
   }, []);
 
+  // Mengatur perubahan input form
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setFormData({
-      ...formData,
+    setFormData((prevData) => ({
+      ...prevData,
       [name]: value,
-    });
+    }));
   }
 
+  // Menambahkan data gerai
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (!validateGerai(formData)) {
+      alert(
+        "Data gerai tidak valid. Nama dan wilayah minimal 3 karakter, serta ongkir harus berupa angka minimal 0."
+      );
+      return;
+    }
 
     try {
       const response = await fetch(API_URL, {
@@ -72,8 +89,8 @@ function App() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          nama: formData.nama,
-          wilayah: formData.wilayah,
+          nama: formData.nama.trim(),
+          wilayah: formData.wilayah.trim(),
           ongkir: Number(formData.ongkir),
           tersedia: true,
           alamat: "Alamat belum ditambahkan",
@@ -96,6 +113,7 @@ function App() {
     }
   }
 
+  // Mengubah ongkir gerai
   async function handleUpdate(id) {
     const ongkirBaru = window.prompt("Masukkan ongkir baru:");
 
@@ -103,7 +121,11 @@ function App() {
 
     const ongkir = Number(ongkirBaru);
 
-    if (!Number.isFinite(ongkir) || ongkir < 0) {
+    if (
+      ongkirBaru.trim() === "" ||
+      !Number.isFinite(ongkir) ||
+      ongkir < 0
+    ) {
       alert("Ongkir harus berupa angka yang valid.");
       return;
     }
@@ -127,8 +149,11 @@ function App() {
     }
   }
 
+  // Menghapus gerai
   async function handleDelete(id) {
-    const yakin = window.confirm("Yakin ingin menghapus gerai ini?");
+    const yakin = window.confirm(
+      "Yakin ingin menghapus gerai ini?"
+    );
 
     if (!yakin) return;
 
@@ -147,6 +172,7 @@ function App() {
     }
   }
 
+  // Login pengguna
   async function handleLogin(event) {
     event.preventDefault();
     setAuthError("");
@@ -171,7 +197,11 @@ function App() {
         );
       }
 
-      sessionStorage.setItem("accessToken", hasil.accessToken);
+      sessionStorage.setItem(
+        "accessToken",
+        hasil.accessToken
+      );
+
       setToken(hasil.accessToken);
       setEmail("");
       setPassword("");
@@ -183,6 +213,7 @@ function App() {
     }
   }
 
+  // Mengakses profil privat
   async function fetchProfile() {
     setAuthError("");
 
@@ -210,6 +241,7 @@ function App() {
     }
   }
 
+  // Logout pengguna
   function handleLogout() {
     sessionStorage.removeItem("accessToken");
     setToken("");
@@ -217,6 +249,7 @@ function App() {
     setAuthError("");
   }
 
+  // Mengambil data API tambahan
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -240,12 +273,35 @@ function App() {
     }
   }, []);
 
+  // Mengambil data ketika pengguna sudah login
   useEffect(() => {
     if (token) {
       fetchGerai();
       fetchData();
     }
   }, [token, fetchGerai, fetchData]);
+
+  // Debounce pencarian selama 400 ms
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedKeyword(searchKeyword);
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [searchKeyword]);
+
+  // Memfilter data menggunakan useMemo
+  const filteredGerai = useMemo(() => {
+    const keyword = debouncedKeyword.trim().toLowerCase();
+
+    if (!keyword) {
+      return dataGerai;
+    }
+
+    return dataGerai.filter((gerai) =>
+      gerai.wilayah.toLowerCase().includes(keyword)
+    );
+  }, [dataGerai, debouncedKeyword]);
 
   return (
     <div className="app">
@@ -343,23 +399,52 @@ function App() {
             />
 
             <div>
-              {loadingGerai && <p>Memuat data gerai...</p>}
+              {loadingGerai && (
+                <p>Memuat data gerai...</p>
+              )}
 
               {geraiError && (
                 <div>
                   <p>{geraiError}</p>
-                  <button type="button" onClick={fetchGerai}>
+                  <button
+                    type="button"
+                    onClick={fetchGerai}
+                  >
                     Coba Lagi
                   </button>
                 </div>
               )}
 
               {!loadingGerai && !geraiError && (
-                <DaftarGerai
-                  dataGerai={dataGerai}
-                  onUpdate={handleUpdate}
-                  onDelete={handleDelete}
-                />
+                <>
+                  <div className="search-gerai">
+                    <label htmlFor="search-gerai">
+                      Cari Gerai Berdasarkan Wilayah
+                    </label>
+
+                    <input
+                      id="search-gerai"
+                      type="search"
+                      placeholder="Contoh: Bandung"
+                      value={searchKeyword}
+                      onChange={(e) =>
+                        setSearchKeyword(e.target.value)
+                      }
+                    />
+                  </div>
+
+                  <DaftarGerai
+                    dataGerai={filteredGerai}
+                    onUpdate={handleUpdate}
+                    onDelete={handleDelete}
+                  />
+
+                  {filteredGerai.length === 0 && (
+                    <p className="search-empty">
+                      Tidak ada gerai yang sesuai dengan pencarian.
+                    </p>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -384,7 +469,10 @@ function App() {
             {!loading && !error && (
               <div className="api-list">
                 {dataAPI.map((item) => (
-                  <article className="api-card" key={item.id}>
+                  <article
+                    className="api-card"
+                    key={item.id}
+                  >
                     <h3>{item.title}</h3>
                     <p>{item.body}</p>
                   </article>
@@ -396,7 +484,9 @@ function App() {
       )}
 
       <footer className="footer">
-        <p>© 2026 InfoDeliv - Informasi Layanan Delivery</p>
+        <p>
+          © 2026 InfoDeliv - Informasi Layanan Delivery
+        </p>
       </footer>
     </div>
   );
